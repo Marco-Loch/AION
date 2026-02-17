@@ -21,7 +21,7 @@ AION is a unique blend of clicker and idle mechanics, challenging players to str
 - **Engaging Gameplay:** A mix of clicker and idle game mechanics.
 - **Upgrades:** Unlock upgrades to improve your resource generation.
 - **Achievements:** Complete achievements to earn rewards and bonuses.
-- **Leaderboards:** Compete with friends and the world.
+
 
 ## Gameplay Mechanics
 
@@ -71,6 +71,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 For any inquiries or support, please contact the project maintainer:
 - **Name:** Marco Loch
-- **Email:** marco.loch@example.com
+- **Email:** mail@marco-loch.de
 
 Enjoy playing AION, and may your clicks be ever fruitful!
