@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AION: Exodus</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="intro-overlay">
+      <div class="terminal-content">
+        <div id="boot-log"></div>
+        <button id="start-btn" class="hidden" onclick="startGameSequence()">START SYSTEM</button>
+      </div>
+    </div>
+    <div id="victory-overlay" class="hidden">
+      <div class="victory-content">
+        <h1 class="victory-title">MISSION ACCOMPLISHED</h1>
+        <div class="victory-planet"></div>
+        <p class="victory-text">
+          Eden Prime erreicht. Atmosphäre stabil. <br />
+          Initialisiere Landesequenz...
+        </p>
+        <div class="credits">
+          <p>Thanks for playing my game!</p>
+          <small>Developed by Marco Loch</small>
+        </div>
+        <button id="restart-btn" onclick="location.reload()">RESTART</button>
+      </div>
+    </div>
+
+    <canvas id="starfield"></canvas>
+
+    <div id="game-interface">
+      <div id="top-status">
+        <div class="hull-container">
+          <div class="hull-label">
+            Integrity: <span id="hull-abs">100</span> / <span id="hull-max">100</span> (<span id="hull-percent">100</span>%)
+          </div>
+          <div class="hull-bar-bg">
+            <div id="hull-bar-fill"></div>
+          </div>
+          <div id="hull-stats-display">
+            <span id="decay-display" style="color: #ff4d4d">Decay: -0.00 HP/s</span>
+            <span id="repair-display" style="color: #00ff41">Repair: +0.00 HP/s</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Shipstatus</h2>
+        <div class="status-item">Mission-Timer: <span id="session-timer">00:00:00</span></div>
+        <div class="stats-container">
+          <div class="res-item">⚡ Energy: <span id="energy-val">0</span></div>
+          <small id="energy-rate" style="color: #ffcc00; margin-left: 5px">(+0/s)</small>
+          <div class="res-item">📦 Matter: <span id="matter-val">0</span></div>
+          <small id="matter-rate" style="color: #cd7f32; margin-left: 5px">(+0/s)</small>
+          <div class="res-item">💾 Data: <span id="research-val">0</span></div>
+          <small id="research-rate" style="color: #00f0ff; margin-left: 5px">(+0/s)</small>
+          <div class="res-item">🧬 Biomass: <span id="bio-val">0</span></div>
+          <div class="res-item" style="color: #ff00ff">💎 Neural-Fragments: <span id="meta-val">0</span></div>
+        </div>
+        <div id="log-container"></div>
+      </div>
+
+      <div class="panel" id="center-panel">
+        <div id="planet-display-container">
+          <div id="planet-image"></div>
+        </div>
+        <div id="ship-visual-container">
+          <img src="img/ship_base.png" id="ship-base" class="ship-layer" alt="Raumschiff" />
+
+          <div id="research-layer" class="ship-layer module-hidden"></div>
+          <div id="escort-layer" class="ship-layer module-hidden"></div>
+
+          <div id="solar-layer" class="ship-layer module-hidden"></div>
+          <div id="collector-layer" class="ship-layer module-hidden"></div>
+
+          <div id="damage-flash"></div>
+        </div>
+
+        <button id="core-button" onclick="manualClick()">REACTOR<br />INITIATE</button>
+      </div>
+
+      <div class="panel">
+        <div class="tab-navigation">
+          <button class="tab-btn active" onclick="switchTab('energy')">Core</button>
+          <button class="tab-btn" onclick="switchTab('engineering')">Structure</button>
+          <button class="tab-btn" onclick="switchTab('research')">Research</button>
+          <button class="tab-btn" onclick="switchTab('bio')">Cryo</button>
+        </div>
+        <div id="upgrades-list"></div>
+      </div>
+    </div>
+    <div id="game-over-overlay" style="display: none">
+      <div class="end-content">
+        <h1 style="color: var(--accent-red)">COREBREACH DETECTED</h1>
+        <p>AION AI is entering standby mode.</p>
+
+        <div class="stats-box">
+          <p>Total Energy Collected: <span id="end-energy">0</span></p>
+          <p>Neural Fragments Acquired: <span id="end-fragments" style="color: #ff00ff; font-weight: bold">0</span></p>
+        </div>
+
+        <div id="meta-shop-container" style="display: none; margin-bottom: 20px; border-top: 1px dashed #444; padding-top: 20px">
+          <h3 style="color: #ff00ff">Neural Core Upgrades</h3>
+          <p>Available Fragments: <span id="meta-fragments-count">0</span></p>
+          <div id="meta-upgrades-list"></div>
+        </div>
+
+        <div class="end-buttons">
+          <button class="meta-btn" id="open-shop-btn" onclick="toggleMetaShop()">ACCESS NEURAL CORE</button>
+          <button class="reset-btn" onclick="startNewRun()">SYNAPSE REBOOT (RESTART)</button>
+        </div>
+      </div>
+    </div>
+    <script src="script.js"></script>
+  </body>
+</html>

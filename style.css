@@ -1,0 +1,732 @@
+/* --- CSS STYLING --- */
+:root {
+  --bg-color: #050505;
+  --text-color: #e0e0e0;
+  --accent-cyan: #00f0ff;
+  --accent-green: #00ff41;
+  --accent-red: #ff2a2a;
+  --glass-panel: rgba(20, 20, 30, 0.85);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  font-family: "Courier New", Courier, monospace;
+  overflow: hidden; /* Kein Scrollen der gesamten Seite */
+  height: 100vh; /* Exakt 100% der Bildschirmhöhe */
+  display: flex;
+  flex-direction: column;
+}
+
+#intro-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #000; /* Tiefschwarz */
+  z-index: 9999; /* Über allem anderen */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: "Courier New", monospace; /* Terminal Font */
+  color: var(--accent-cyan); /* Dein Cyan-Ton */
+  padding: 20px;
+}
+
+.terminal-content {
+  max-width: 600px;
+  width: 100%;
+}
+
+.log-line {
+  margin-bottom: 5px;
+  opacity: 0; /* Startet unsichtbar für Animation */
+  animation: fadeIn 0.1s forwards;
+  border-left: 2px solid transparent;
+}
+
+.log-line.error {
+  color: #ff3333;
+} /* Rote Fehler */
+.log-line.success {
+  color: #00ff41;
+} /* Grüne Erfolge */
+.log-line.system {
+  color: #ffffff;
+  opacity: 0.7;
+}
+
+#start-btn {
+  margin-top: 20px;
+  background: transparent;
+  border: 1px solid var(--accent-cyan);
+  color: var(--accent-cyan);
+  padding: 15px 30px;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: all 0.3s;
+  letter-spacing: 2px;
+  font-family: inherit;
+  width: 100%;
+}
+
+#start-btn:hover {
+  background: var(--accent-cyan);
+  color: #000;
+  box-shadow: 0 0 20px var(--accent-cyan);
+}
+
+.hidden {
+  display: none;
+}
+
+@keyframes fadeIn {
+  to {
+    opacity: 1;
+  }
+}
+
+/* Optional: Ein cooler CRT-Scanline Effekt für das Overlay */
+#intro-overlay::before {
+  content: " ";
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  right: 0;
+  background:
+    linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
+    linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+  z-index: 2;
+  background-size:
+    100% 2px,
+    3px 100%;
+  pointer-events: none;
+}
+
+.ship-hit-glow {
+  /* Wir nutzen filter statt box-shadow, damit es sich an die PNG-Form anpasst */
+  filter: drop-shadow(0 0 15px rgba(255, 0, 0, 0.8)) brightness(1.2) !important;
+  transition: filter 0.1s;
+}
+
+/* HP Bar oben mittig */
+#top-status {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 400px;
+  text-align: center;
+  z-index: 100;
+}
+.hull-bar-bg {
+  width: 100%;
+  height: 12px;
+  background: #222;
+  border: 1px solid #444;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-top: 5px;
+}
+#hull-bar-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-red), var(--accent-green));
+  transition: width 0.3s ease;
+}
+.hull-label {
+  font-size: 0.9rem;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+/* Ressourcen List Styling */
+.res-item {
+  font-size: 1.1rem;
+  margin-bottom: 8px;
+  border-bottom: 1px solid #222;
+}
+
+/* Tab Navigation */
+.tab-navigation {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 15px;
+  flex-wrap: wrap;
+}
+.tab-btn {
+  flex: 1;
+  background: #111;
+  border: 1px solid #444;
+  color: #888;
+  padding: 8px 5px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+}
+.tab-btn.active {
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+  background: rgba(0, 240, 255, 0.1);
+}
+
+#starfield {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+
+/* Layout Grid */
+#game-interface {
+  display: grid;
+  grid-template-columns: 420px 1fr 520px; /* Panels etwas breiter */
+  grid-template-rows: 1fr; /* Nur eine Zeile, die den Platz füllt */
+  height: 100%;
+  padding: 20px;
+  box-sizing: border-box;
+  gap: 20px;
+  max-height: 100vh; /* Darf nicht größer als Screen sein */
+}
+
+/* Panels */
+.panel {
+  background: var(--glass-panel);
+  border: 1px solid #333;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 4px;
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+
+  /* WICHTIG FÜR DAS LAYOUT-PROBLEM: */
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden; /* Verhindert, dass Panel wächst */
+}
+
+h2 {
+  margin-top: 0;
+  color: var(--accent-cyan);
+  border-bottom: 1px solid var(--accent-cyan);
+  padding-bottom: 10px;
+  text-transform: uppercase;
+  font-size: 1.1rem;
+  flex-shrink: 0; /* Header darf nicht schrumpfen */
+}
+
+/* Ressourcen Anzeige */
+.stats-container {
+  flex-shrink: 0; /* Stats dürfen nicht schrumpfen */
+  margin-bottom: 15px;
+}
+.res-display {
+  font-size: 1.8rem;
+  margin-bottom: 5px;
+  font-weight: bold;
+}
+.rate-display {
+  font-size: 0.9rem;
+  color: #888;
+}
+
+/* Logbuch */
+#log-container {
+  flex-grow: 1;
+  overflow-y: auto;
+  min-height: 0;
+
+  margin-top: 10px;
+  border-top: 1px dashed #444;
+  padding-top: 10px;
+  font-size: 0.85rem;
+
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-cyan) #111;
+}
+
+#log-container::-webkit-scrollbar {
+  width: 6px;
+}
+#log-container::-webkit-scrollbar-track {
+  background: #111;
+}
+#log-container::-webkit-scrollbar-thumb {
+  background: var(--accent-cyan);
+  border-radius: 3px;
+}
+
+.log-entry {
+  margin-bottom: 6px;
+  opacity: 0.8;
+  line-height: 1.3;
+  border-left: 2px solid transparent;
+  padding-left: 5px;
+  transition:
+    color 0.5s,
+    border-color 0.5s;
+}
+
+.log-entry.new {
+  color: var(--accent-green);
+  border-left: 2px solid var(--accent-green);
+  animation: fadeIn 0.5s ease;
+}
+
+.log-entry.story-gold {
+  color: #ffd700 !important;
+  border-left: 2px solid #ffd700;
+  font-weight: bold;
+  opacity: 1;
+  text-shadow: 0 0 8px rgba(255, 215, 0, 0.4);
+  animation: fadeInGold 0.8s ease-out;
+}
+
+@keyframes fadeInGold {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+    filter: brightness(2);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+    filter: brightness(1);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateX(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Mittlerer Bereich (Klicker) */
+#center-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 40px;
+  height: 100%;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  align-items: center;
+  position: relative;
+}
+
+#core-button {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #002222 0%, #000 100%);
+  border: 2px solid var(--accent-cyan);
+  color: var(--accent-cyan);
+  font-size: 1.1rem;
+  font-weight: bold;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.1s;
+  box-shadow: 0 0 30px rgba(0, 240, 255, 0.2);
+  z-index: 10;
+  text-align: center;
+  letter-spacing: 1px;
+  flex-shrink: 0;
+}
+
+#core-button:active {
+  transform: scale(0.96);
+  box-shadow: 0 0 60px rgba(0, 240, 255, 0.5);
+  background: radial-gradient(circle, #004444 0%, #000 100%);
+  border-color: #fff;
+  color: #fff;
+}
+
+/* Upgrades Liste */
+#upgrades-list {
+  overflow-y: auto; /* Auch hier Scrollen erlauben */
+  flex-grow: 1;
+  min-height: 0;
+  padding-right: 5px; /* Platz für Scrollbar */
+  padding-left: 5px;
+}
+
+.upgrade-item {
+  background: rgba(0, 0, 0, 0.6);
+  border: 1px solid #444;
+  padding: 12px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  user-select: none;
+  position: relative;
+  overflow: hidden;
+}
+.upgrade-item:hover {
+  border-color: var(--accent-cyan);
+  background: rgba(0, 240, 255, 0.08);
+  transform: scale(1.01);
+  box-shadow: inset 0 0 10px rgba(0, 240, 255, 0.1);
+}
+.upgrade-item.disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  border-color: #333;
+  transform: none;
+}
+.upgrade-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.upgrade-name {
+  font-weight: bold;
+  color: #fff;
+}
+.upgrade-cost {
+  color: var(--accent-red);
+  font-weight: bold;
+}
+.upgrade-meta {
+  font-size: 0.8rem;
+  color: var(--accent-cyan);
+  margin-bottom: 4px;
+}
+.upgrade-desc {
+  font-size: 0.75rem;
+  color: #999;
+  font-style: italic;
+}
+
+#game-over-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.95);
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+.end-content {
+  background: #111;
+  padding: 40px;
+  border: 2px solid var(--accent-red);
+  box-shadow: 0 0 30px rgba(255, 0, 0, 0.2);
+}
+.stats-box {
+  margin: 20px 0;
+  font-size: 1.2rem;
+  padding: 15px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.reset-btn {
+  background: transparent;
+  border: 1px solid var(--accent-cyan);
+  color: var(--accent-cyan);
+  padding: 10px 20px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: 0.3s;
+}
+.reset-btn:hover {
+  background: var(--accent-cyan);
+  color: #000;
+}
+
+.meta-btn {
+  background: rgba(255, 0, 255, 0.1);
+  border: 1px solid #ff00ff;
+  color: #ff00ff;
+  padding: 10px 20px;
+  cursor: pointer;
+  font-family: inherit;
+  margin-right: 10px;
+  transition: 0.3s;
+}
+.meta-btn:hover {
+  background: #ff00ff;
+  color: #000;
+}
+
+.end-buttons {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+#meta-upgrades-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 250px;
+  overflow-y: auto;
+  margin: 15px 0;
+}
+
+#hull-stats-display {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 400px; /* Gleiche Breite wie dein HP-Balken */
+  margin: 5px auto 0;
+  font-family: "Courier New", monospace;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+#ship-visual-container {
+  width: 300px;
+  height: 150px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.ship-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  transition: opacity 0.5s ease-in-out;
+}
+
+#ship-base {
+  z-index: 3;
+  filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.3));
+}
+
+#research-layer {
+  z-index: 0;
+  background-image: url("img/research_t1.png");
+  opacity: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.3));
+}
+
+#escort-layer {
+  z-index: 0;
+  background-image: url("img/collShip_t1.png");
+  opacity: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.3));
+}
+
+#solar-layer {
+  z-index: 2;
+  background-image: url("img/solar_t1.png");
+  opacity: 0;
+  pointer-events: none;
+}
+
+#collector-layer {
+  z-index: 2;
+  background-image: url("img/materia_t1.png");
+  opacity: 0;
+  pointer-events: none;
+}
+
+.module-visible {
+  opacity: 1 !important;
+}
+
+@keyframes shipFloatCentered {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) translateY(0);
+  }
+  50% {
+    transform: translate(-50%, -50%) translateY(-15px);
+  }
+}
+
+/* Der Schütteleffekt bei Treffern */
+.shake1 {
+  animation: shake 0.5s ease-in-out;
+}
+
+@keyframes shake {
+  0% {
+    transform: translate(-50%, -50%) translate(1px, 1px);
+  }
+  20% {
+    transform: translate(-50%, -50%) translate(-3px, 0px);
+  }
+  40% {
+    transform: translate(-50%, -50%) translate(3px, 2px);
+  }
+  60% {
+    transform: translate(-50%, -50%) translate(-3px, 1px);
+  }
+  80% {
+    transform: translate(-50%, -50%) translate(1px, -2px);
+  }
+  100% {
+    transform: translate(-50%, -50%) translate(0px, 0px);
+  }
+}
+
+#planet-display-container {
+  position: absolute;
+  top: 50%;
+  right: -400px; /* Startet außerhalb des rechten Rands */
+  width: 350px;
+  height: 350px;
+  transform: translateY(-50%);
+  z-index: -1; /* Hinter dem Schiff (z-index 0+) aber vor den Sternen */
+  pointer-events: none;
+  transition: opacity 2s ease-in-out;
+  opacity: 0;
+}
+
+#planet-image {
+  width: 100%;
+  height: 100%;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  filter: drop-shadow(0 0 20px rgba(0, 0, 0, 0.5));
+}
+
+/* Die Vorbeiflug-Animation */
+@keyframes planetPass {
+  0% {
+    right: -400px;
+  }
+  100% {
+    right: 120%;
+  } /* Zieht komplett nach links am Schiff vorbei */
+}
+
+.planet-active {
+  animation: planetPass 60s linear forwards; /* 60 Sekunden für einen langsamen Vorbeiflug */
+  opacity: 1 !important;
+}
+
+.upgrade-item.max-level {
+  opacity: 0.7;
+  border-color: #00ff41;
+  cursor: default;
+  background: rgba(0, 255, 65, 0.05);
+}
+
+.upgrade-item.max-level:hover {
+  background: rgba(0, 255, 65, 0.1);
+  transform: none;
+}
+
+#victory-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at center, #0b1a15 0%, #000000 100%);
+  z-index: 10000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  font-family: "Orbitron", sans-serif; /* Oder deine Standard-Schrift */
+  opacity: 0;
+  pointer-events: none; /* Klicks ignorieren, wenn unsichtbar */
+  transition: opacity 2s ease-in-out;
+}
+
+#victory-overlay.visible {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.victory-title {
+  color: #00ff41;
+  font-size: 3rem;
+  text-shadow: 0 0 20px rgba(0, 255, 65, 0.5);
+  margin-bottom: 20px;
+  animation: slideDown 1s ease-out;
+}
+
+.victory-text {
+  color: #aaddbb;
+  font-size: 1.2rem;
+  line-height: 1.6;
+  margin-bottom: 40px;
+}
+
+.credits {
+  margin-bottom: 40px;
+  border-top: 1px solid #333;
+  padding-top: 20px;
+  color: var(--accent-cyan);
+}
+
+.credits p {
+  font-size: 1.5rem;
+  font-weight: bold;
+  letter-spacing: 2px;
+  margin: 0;
+  animation: pulseText 3s infinite;
+}
+
+#restart-btn {
+  background: transparent;
+  border: 2px solid #00ff41;
+  border-radius: 30%;
+  color: #00ff41;
+  padding: 15px 40px;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+}
+
+#restart-btn:hover {
+  background: #00ff41;
+  color: #000;
+  box-shadow: 0 0 30px #00ff41;
+}
+
+@keyframes slideDown {
+  from {
+    transform: translateY(-50px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes pulseText {
+  0%,
+  100% {
+    opacity: 0.8;
+  }
+  50% {
+    opacity: 1;
+  }
+}
